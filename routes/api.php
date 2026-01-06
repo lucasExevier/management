@@ -1,10 +1,10 @@
 <?php
 
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\BoardController;
-use App\Http\Controllers\ProjectController;
-use App\Http\Controllers\ReportController;
-use App\Http\Controllers\TaskController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\RfqController;
+use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\MessageController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -22,16 +22,25 @@ Route::post('/user/change-password', [AuthController::class, 'changePassword'])-
 
 // Protected routes
 Route::middleware('auth:sanctum')->group(function () {
-    // Projects
-    Route::apiResource('projects', ProjectController::class);
+    // Products
+    Route::apiResource('products', ProductController::class);
 
-    // Tasks
-    Route::apiResource('tasks', TaskController::class);
+    // RFQs
+    Route::apiResource('rfqs', RfqController::class);
 
-    // Boards
-Route::apiResource('boards', BoardController::class);
-Route::patch('boards/{id}/position', [BoardController::class, 'updatePosition']);
+    // Subscriptions
+    Route::post('/subscribe', [SubscriptionController::class, 'subscribe']);
+    Route::get('/subscription/status', [SubscriptionController::class, 'status']);
 
-    // Reports
-    Route::apiResource('reports', ReportController::class);
+    // Messages
+    Route::get('/messages', [MessageController::class, 'index']);
+    Route::post('/messages', [MessageController::class, 'store']);
+    Route::get('/messages/{conversationId}', [MessageController::class, 'show']);
+    // Admin
+    Route::get('/admin/stats', [\App\Http\Controllers\AdminController::class, 'stats']);
+    Route::get('/admin/products', [\App\Http\Controllers\AdminController::class, 'products']);
+    Route::post('/admin/products/{id}/approve', [\App\Http\Controllers\AdminController::class, 'approveProduct']);
+    Route::post('/admin/products/{id}/reject', [\App\Http\Controllers\AdminController::class, 'rejectProduct']);
+    Route::get('/admin/users', [\App\Http\Controllers\AdminController::class, 'users']);
+    Route::post('/admin/users/{id}/verify', [\App\Http\Controllers\AdminController::class, 'verifyUser']);
 });

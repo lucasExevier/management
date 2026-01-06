@@ -14,7 +14,9 @@ export default defineConfig({
     ],
     resolve: {
         alias: {
-            vue: 'vue/dist/vue.esm-bundler.js', // Alias for Vue runtime + compiler
+            vue: 'vue/dist/vue.esm-bundler.js',
+            '@': '/resources/js',
+            'assets': '/resources/images',
         },
     },
     server: {

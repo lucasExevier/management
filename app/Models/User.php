@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -23,6 +24,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
     ];
 
     /**
@@ -48,23 +50,35 @@ class User extends Authenticatable
         ];
     }
 
-    public function projects(): HasMany
+    // Agriculture Marketplace Relationships
+
+    public function sellerProfile(): HasOne
     {
-        return $this->hasMany(Project::class);
+        return $this->hasOne(SellerProfile::class);
     }
 
-    public function assignedTasks(): HasMany
+    public function buyerProfile(): HasOne
     {
-        return $this->hasMany(Task::class, 'assigned_to');
+        return $this->hasOne(BuyerProfile::class);
     }
 
-    public function createdTasks(): HasMany
+    public function products(): HasMany
     {
-        return $this->hasMany(Task::class, 'created_by');
+        return $this->hasMany(Product::class, 'seller_id');
     }
 
-    public function reports(): HasMany
+    public function rfqs(): HasMany
     {
-        return $this->hasMany(Report::class);
+        return $this->hasMany(Rfq::class, $this->role === 'vendor' ? 'seller_id' : 'buyer_id');
+    }
+
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    public function activeSubscription()
+    {
+        return $this->subscriptions()->where('status', 'active')->where('ends_at', '>', now())->first();
     }
 }

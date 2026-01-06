@@ -1,24 +1,25 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import axios from 'axios';
 import Home from '../Landing/Home.vue';
-import About from '../Landing/About.vue';
-import Contact from '../Landing/Contact.vue';
 import Login from '../components/Auth/Login.vue';
 import Register from '../components/Auth/Register.vue';
 import Dashboard from '../components/Dashboard.vue';
 import Profile from '../components/Profile.vue';
-import ProjectList from '../components/Projects/ProjectList.vue';
-import ProjectForm from '../components/Projects/ProjectForm.vue';
-import ProjectDetail from '../components/Projects/ProjectDetail.vue';
-import TaskList from '../components/Tasks/TaskList.vue';
-import TaskForm from '../components/Tasks/TaskForm.vue';
-import TaskDetail from '../components/Tasks/TaskDetail.vue';
-import BoardList from '../components/Boards/BoardList.vue';
-import BoardForm from '../components/Boards/BoardForm.vue';
-import BoardDetail from '../components/Boards/BoardDetail.vue';
-import ReportList from '../components/Reports/ReportList.vue';
-import ReportForm from '../components/Reports/ReportForm.vue';
-import ReportDetail from '../components/Reports/ReportDetail.vue';
+
+// Agriculture Marketplace Components
+import Products from '../pages/Products.vue';
+import ProductDetail from '../pages/ProductDetail.vue';
+import Subscriptions from '../pages/Subscriptions.vue';
+
+// Role-specific Components
+import BuyerRfqs from '../pages/buyer/Rfqs.vue';
+import BuyerMessages from '../pages/buyer/Messages.vue';
+
+import VendorProducts from '../pages/vendor/Products.vue';
+import VendorProductCreate from '../pages/vendor/ProductCreate.vue';
+import VendorProductEdit from '../pages/vendor/ProductEdit.vue';
+
+import AdminProducts from '../pages/admin/Products.vue';
+import AdminUsers from '../pages/admin/Users.vue';
 
 const routes = [
   {
@@ -49,240 +50,115 @@ const routes = [
       breadcrumb: { label: 'Profile' }
     },
   },
+  // Marketplace Routes
   {
-    path: '/projects',
-    name: 'ProjectList',
-    component: ProjectList,
+    path: '/products',
+    name: 'Products',
+    component: Products,
     meta: {
       requiresAuth: true,
-      breadcrumb: { label: 'Projects' }
+      breadcrumb: { label: 'Marketplace' }
     },
   },
   {
-    path: '/projects/create',
-    name: 'ProjectCreate',
-    component: ProjectForm,
+    path: '/products/:id',
+    name: 'ProductDetail',
+    component: ProductDetail,
     meta: {
       requiresAuth: true,
       breadcrumb: [
-        { label: 'Projects', path: '/projects' },
-        { label: 'Create Project' }
+        { label: 'Marketplace', path: '/products' },
+        { label: 'Product Details' }
       ]
     },
   },
   {
-    path: '/projects/:id',
-    name: 'ProjectDetail',
-    component: ProjectDetail,
+    path: '/rfqs',
+    name: 'RFQs',
+    component: BuyerRfqs,
+    meta: {
+      requiresAuth: true,
+      breadcrumb: { label: 'My Requests' }
+    },
+  },
+  {
+    path: '/messages',
+    name: 'Messages',
+    component: BuyerMessages,
+    meta: {
+      requiresAuth: true,
+      breadcrumb: { label: 'Trade Discussions' }
+    },
+  },
+  {
+    path: '/subscriptions',
+    name: 'Subscriptions',
+    component: Subscriptions,
+    meta: {
+      requiresAuth: true,
+      breadcrumb: { label: 'Membership Plan' }
+    },
+  },
+
+  // Vendor Specific Routes
+  {
+    path: '/vendor/products',
+    name: 'MyProducts',
+    component: VendorProducts,
+    meta: {
+      requiresAuth: true,
+      breadcrumb: { label: 'Inventory' }
+    },
+  },
+  {
+    path: '/vendor/products/create',
+    name: 'ProductCreate',
+    component: VendorProductCreate,
     meta: {
       requiresAuth: true,
       breadcrumb: [
-        { label: 'Projects', path: '/projects' },
-        { label: 'Project :id' }
+        { label: 'Inventory', path: '/vendor/products' },
+        { label: 'Add Product' }
       ]
     },
   },
   {
-    path: '/projects/:id/edit',
-    name: 'ProjectEdit',
-    component: ProjectForm,
+    path: '/vendor/products/:id/edit',
+    name: 'ProductEdit',
+    component: VendorProductEdit,
     meta: {
       requiresAuth: true,
       breadcrumb: [
-        { label: 'Projects', path: '/projects' },
-        { label: 'Project :id', path: '/projects/:id' },
-        { label: 'Edit' }
+        { label: 'Inventory', path: '/vendor/products' },
+        { label: 'Edit Product' }
       ]
     },
   },
+
+  // Admin Specific Routes
   {
-    path: '/tasks',
-    name: 'TaskList',
-    component: TaskList,
+    path: '/admin/products',
+    name: 'AdminProducts',
+    component: AdminProducts,
     meta: {
       requiresAuth: true,
-      breadcrumb: { label: 'Tasks' }
+      breadcrumb: { label: 'Product Moderation' }
     },
   },
   {
-    path: '/tasks/create',
-    name: 'TaskCreate',
-    component: TaskForm,
+    path: '/admin/users',
+    name: 'AdminUsers',
+    component: AdminUsers,
     meta: {
       requiresAuth: true,
-      breadcrumb: [
-        { label: 'Tasks', path: '/tasks' },
-        { label: 'Create Task' }
-      ]
+      breadcrumb: { label: 'Identity Nexus' }
     },
   },
-  {
-    path: '/projects/:projectId/tasks/create',
-    name: 'TaskCreateForProject',
-    component: TaskForm,
-    meta: {
-      requiresAuth: true,
-      breadcrumb: [
-        { label: 'Projects', path: '/projects' },
-        { label: 'Project :projectId', path: '/projects/:projectId' },
-        { label: 'Create Task' }
-      ]
-    },
-  },
-  {
-    path: '/tasks/:id',
-    name: 'TaskDetail',
-    component: TaskDetail,
-    meta: {
-      requiresAuth: true,
-      breadcrumb: [
-        { label: 'Tasks', path: '/tasks' },
-        { label: 'Task :id' }
-      ]
-    },
-  },
-  {
-    path: '/tasks/:id/edit',
-    name: 'TaskEdit',
-    component: TaskForm,
-    meta: {
-      requiresAuth: true,
-      breadcrumb: [
-        { label: 'Tasks', path: '/tasks' },
-        { label: 'Task :id', path: '/tasks/:id' },
-        { label: 'Edit' }
-      ]
-    },
-  },
-  {
-    path: '/boards',
-    name: 'BoardList',
-    component: BoardList,
-    meta: {
-      requiresAuth: true,
-      breadcrumb: { label: 'Boards' }
-    },
-  },
-  {
-    path: '/boards/create',
-    name: 'BoardCreate',
-    component: BoardForm,
-    meta: {
-      requiresAuth: true,
-      breadcrumb: [
-        { label: 'Boards', path: '/boards' },
-        { label: 'Create Board' }
-      ]
-    },
-  },
-  {
-    path: '/projects/:projectId/boards/create',
-    name: 'BoardCreateForProject',
-    component: BoardForm,
-    meta: {
-      requiresAuth: true,
-      breadcrumb: [
-        { label: 'Projects', path: '/projects' },
-        { label: 'Project :projectId', path: '/projects/:projectId' },
-        { label: 'Create Board' }
-      ]
-    },
-  },
-  {
-    path: '/boards/:id',
-    name: 'BoardDetail',
-    component: BoardDetail,
-    meta: {
-      requiresAuth: true,
-      breadcrumb: [
-        { label: 'Boards', path: '/boards' },
-        { label: 'Board :id' }
-      ]
-    },
-  },
-  {
-    path: '/boards/:id/edit',
-    name: 'BoardEdit',
-    component: BoardForm,
-    meta: {
-      requiresAuth: true,
-      breadcrumb: [
-        { label: 'Boards', path: '/boards' },
-        { label: 'Board :id', path: '/boards/:id' },
-        { label: 'Edit' }
-      ]
-    },
-  },
-  {
-    path: '/reports',
-    name: 'ReportList',
-    component: ReportList,
-    meta: {
-      requiresAuth: true,
-      breadcrumb: { label: 'Reports' }
-    },
-  },
-  {
-    path: '/reports/create',
-    name: 'ReportCreate',
-    component: ReportForm,
-    meta: {
-      requiresAuth: true,
-      breadcrumb: [
-        { label: 'Reports', path: '/reports' },
-        { label: 'Create Report' }
-      ]
-    },
-  },
-  {
-    path: '/reports/:id',
-    name: 'ReportDetail',
-    component: ReportDetail,
-    meta: {
-      requiresAuth: true,
-      breadcrumb: [
-        { label: 'Reports', path: '/reports' },
-        { label: 'Report :id' }
-      ]
-    },
-  },
-  {
-    path: '/reports/:id/edit',
-    name: 'ReportEdit',
-    component: ReportForm,
-    meta: {
-      requiresAuth: true,
-      breadcrumb: [
-        { label: 'Reports', path: '/reports' },
-        { label: 'Report :id', path: '/reports/:id' },
-        { label: 'Edit' }
-      ]
-    },
-  },
+
   {
     path: '/',
     name: 'Home',
     component: Home,
-  },
-  {
-    path: '/about',
-    name: 'About',
-    component: About,
-  },
-  {
-    path: '/contact',
-    name: 'Contact',
-    component: Contact,
-  },
-  {
-    path: '/features',
-    name: 'Features',
-    component: Home, // Temporary - can create separate component later
-  },
-  {
-    path: '/pricing',
-    name: 'Pricing',
-    component: Home, // Temporary - can create separate component later
   },
 ];
 
@@ -291,7 +167,7 @@ const router = createRouter({
   routes,
 });
 
-// Navigation guard for authentication
+// Navigation guard
 router.beforeEach((to, from, next) => {
   const token = localStorage.getItem('token');
   const requiresAuth = to.matched.some(record => record.meta.requiresAuth);
